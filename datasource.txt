@@ -1,0 +1,13 @@
+The data used to create data.sql came from 2 separate APIs:
+    1. The Movie Database (TMDB) for information on both Movies and TV Shows
+    2. Deezer for information on Music Tracks
+
+I created a Python script named generate_seed.py that queried both APIs, parsed data from their
+JSON responses, and created corresponding INSERT statements based on the retrieved data.
+
+Link to TMDB: https://www.themoviedb.org/movie?language=en-US
+Link to Deezer: https://www.deezer.com/en/
+
+Link to TMDB API guide: https://developer.themoviedb.org/reference/getting-started
+Link to Deezer API guide: https://developers.deezer.com/api
+    (Might need to make a free account to view the Deezer link)

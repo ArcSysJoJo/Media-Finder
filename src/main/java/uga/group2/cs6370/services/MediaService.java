@@ -32,7 +32,7 @@ public class MediaService {
      */
     public List<Media> getMedia(int limit) throws SQLException {
         final String sql = """
-            select mediaId, mediaType, title, releaseYear
+            select mediaId, mediaType, title, releaseYear, imageURL
             from media
             order by title
             limit ?
@@ -45,9 +45,10 @@ public class MediaService {
                 while (rs.next()) {
                     media.add(new Media(
                         rs.getInt("mediaId"),
-                        rs.getString("mediaType"),
+                        Media.MediaType.valueOf(rs.getString("mediaType")),
                         rs.getString("title"),
-                        rs.getString("releaseYear")));
+                        rs.getString("releaseYear"),
+                        rs.getString("imageURL")));
                 }
             }
         }

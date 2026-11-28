@@ -1,2 +1,24 @@
-# CSCI-6370-Term-Project
+# CSCI-6370-Term-Project | Media Finder
 Make database of media consumption habits (e.g. music, tv shows, movies) and it can give recommendations. It can make recommendations based on different types of media (e.g. recommend a tv show based on someone's music taste)
+
+---
+# Stack
+Backend:
+- Spring Boot built with maven
+Frontend:
+- React + Typescript built with Vite
+- React Router for pages instead of Springboot routing since it is easier imo
+---
+# Run
+```bash
+# load db (once)
+docker exec -i mysql-server-x370 mysql -uroot -pmysqlpass < ddl.sql
+docker exec -i mysql-server-x370 mysql -uroot -pmysqlpass < data.sql
+
+# dev: two terminals, open http://localhost:5173
+mvn spring-boot:run
+cd frontend && npm install && npm run dev
+```
+---
+AI Usage:
+- AI was used to assist in the structure setup for the springboot + react combo to get things initially working dummy code.

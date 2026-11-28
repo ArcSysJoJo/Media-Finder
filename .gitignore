@@ -1,0 +1,6 @@
+.omc
+.idea
+.vscode
+target
+.DS_Store
+src/main/resources/static/

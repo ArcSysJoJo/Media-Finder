@@ -24,6 +24,7 @@ create table if not exists media (
     mediaType enum('movie', 'TV', 'music') not null,
     title varchar(255) not null,
     releaseYear varchar(10) not null,
+    imageURL varchar(500),
     primary key (mediaId)
 );
 

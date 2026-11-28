@@ -2,6 +2,7 @@ import requests
 import time
 
 TMDB_API_KEY = "9b5adea177b1c6533cfefa2170995767"
+TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500"
 OUTPUT_FILE = "data.sql"
 
 # Tracks auto-increment IDs in Python so foreign keys align cleanly
@@ -76,13 +77,16 @@ for page in range(1, 21):  # 20 pages * 20 = 400 movies
         runtime = details.get("runtime") or 0
         rating = escape_sql(round(details.get("vote_average", 0.0), 1))
         genres = normalize_genres(details.get("genres", []))
+
+        poster_path = details.get("poster_path")
+        image_url = f"'{escape_sql(TMDB_IMAGE_BASE + poster_path)}'" if poster_path else "NULL"
         
         m_id = media_id_counter
         media_id_counter += 1
         
         sql_lines.append(
-            f"INSERT INTO media (mediaId, mediaType, title, releaseYear) "
-            f"VALUES ({m_id}, 'movie', '{title}', '{release_year}');"
+            f"INSERT INTO media (mediaId, mediaType, title, releaseYear, imageURL) "
+            f"VALUES ({m_id}, 'movie', '{title}', '{release_year}', {image_url});"
         )
         sql_lines.append(
             f"INSERT INTO movie (mediaId, overview, runtimeMinutes, tmdbRating) "
@@ -117,13 +121,16 @@ for page in range(1, 21):  # 20 pages * 20 = 400 TV shows
         rating = escape_sql(round(details.get("vote_average", 0.0), 1))
         # Normalize TMDB TV genre names so they overlap nicely with Movie/Music tags
         genres = normalize_genres(details.get("genres", []))
+
+        poster_path = details.get("poster_path")
+        image_url = f"'{escape_sql(TMDB_IMAGE_BASE + poster_path)}'" if poster_path else "NULL"
                 
         m_id = media_id_counter
         media_id_counter += 1
         
         sql_lines.append(
-            f"INSERT INTO media (mediaId, mediaType, title, releaseYear) "
-            f"VALUES ({m_id}, 'TV', '{title}', '{release_year}');"
+            f"INSERT INTO media (mediaId, mediaType, title, releaseYear, imageURL) "
+            f"VALUES ({m_id}, 'TV', '{title}', '{release_year}', {image_url});"
         )
         sql_lines.append(
             f"INSERT INTO tv_show (mediaId, overview, seasonCount, tmdbRating) "
@@ -204,13 +211,16 @@ for genre_obj in genres_res.get("data", []):
         album_obj = track.get("album", {})
         album = escape_sql(album_obj.get("title", "Unknown Album"))[:255]
         release_year = escape_sql(get_album_release_year(album_obj.get("id")))
+
+        cover_url = album_obj.get("cover_big")
+        image_url = f"'{escape_sql(cover_url)}'" if cover_url else "NULL"
         
         m_id = media_id_counter
         media_id_counter += 1
         
         sql_lines.append(
-            f"INSERT INTO media (mediaId, mediaType, title, releaseYear) "
-            f"VALUES ({m_id}, 'music', '{title}', '{release_year}');"
+            f"INSERT INTO media (mediaId, mediaType, title, releaseYear, imageURL) "
+            f"VALUES ({m_id}, 'music', '{title}', '{release_year}', {image_url});"
         )
         sql_lines.append(
             f"INSERT INTO music_track (mediaId, artistName, albumName, durationSeconds) "

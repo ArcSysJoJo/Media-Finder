@@ -1,0 +1,12 @@
+To securely store user passwords, we used the same method used in Project 2: password hashing
+
+In UserService.java, we use a BCryptPasswordEncoder to create a hash of the user's password
+
+    In registerUser(), we don't store the user's plaintext passoword in the database, only
+    the hashed version
+
+    In authenticate(), the provided password is hashed and then compared with the stored
+    password hash in the database
+
+The user's plaintext password is never directly stored or exposed, and since hashing is irreversible, 
+nobody can decode the stored hash back into the original password

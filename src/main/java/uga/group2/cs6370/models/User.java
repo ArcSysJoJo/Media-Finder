@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Represents a user of the micro blogging platform.
+ * Represents a user of the Media Finder platform.
  */
 public class User {
 
@@ -23,10 +23,6 @@ public class User {
      */
     private final String lastName;
 
-    /**
-     * Path of the profile image file for the user.
-     */
-    private final String profileImagePath;
 
     /**
      * List of all pieces of Media the user has favorited
@@ -39,34 +35,11 @@ public class User {
      * @param userId           the unique identifier of the user
      * @param firstName        the first name of the user
      * @param lastName         the last name of the user
-     * @param profileImagePath the path of the profile image file for the user
      */
-    public User(String userId, String firstName, String lastName, String profileImagePath) {
+    public User(String userId, String firstName, String lastName) {
         this.userId = userId;
         this.firstName = firstName;
         this.lastName = lastName;
-        this.profileImagePath = profileImagePath;
-    }
-
-    /**
-     * Constructs a User with specified details.
-     *
-     * @param userId           the unique identifier of the user
-     * @param firstName        the first name of the user
-     * @param lastName         the last name of the user
-     * @param profileImagePath the path of the profile image file for the user
-     */
-    public User(String userId, String firstName, String lastName) {
-        this(userId, firstName, lastName, getAvatarPath(userId));
-    }
-
-    /**
-     * Given a userId generate a valid avatar path.
-     */
-    private static String getAvatarPath(String userId) {
-        int fileNo = (userId.hashCode() % 20) + 1;
-        String avatarFileName = String.format("avatar_%d.png", fileNo);
-        return "/avatars/" + avatarFileName;
     }
 
     /**
@@ -94,15 +67,6 @@ public class User {
      */
     public String getLastName() {
         return lastName;
-    }
-
-    /**
-     * Returns the path of the profile image file for the user.
-     *
-     * @return the profile image path
-     */
-    public String getProfileImagePath() {
-        return profileImagePath;
     }
 
     /**

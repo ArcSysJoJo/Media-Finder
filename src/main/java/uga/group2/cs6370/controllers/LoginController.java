@@ -21,7 +21,7 @@ import uga.group2.cs6370.dtos.LoginRequest;
 import uga.group2.cs6370.services.UserService;
 
 /**
- * This is the controler that handles /login URL.
+ * This is the controller that handles /login URL.
  */
 @RestController
 @RequestMapping("/api/login")

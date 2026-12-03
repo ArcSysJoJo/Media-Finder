@@ -82,3 +82,6 @@ create table if not exists media_tags (
     foreign key (mediaId) references media(mediaId),
     foreign key (tagId) references tag(tagId)
 );
+
+-- Create indexes
+create index idx_tag_name on tag(tagName)

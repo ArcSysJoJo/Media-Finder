@@ -27,7 +27,13 @@ public class MediaController {
     }
 
     @GetMapping
-    public List<Media> getMedia(@RequestParam(defaultValue = "50") int limit) throws SQLException {
-        return mediaService.getMedia(limit);
+    public List<Media> getMedia(
+            @RequestParam(defaultValue = "50") int limit,
+            @RequestParam(required = false) Media.MediaType mediaType,
+            @RequestParam(required = false) String tagName,
+            @RequestParam(defaultValue = "title") String orderBy) throws SQLException {
+        // mediaType = "movie", "TV", or "music"
+        // sortBy = "title" or "releaseYear"
+        return mediaService.getMedia(limit, mediaType, tagName, orderBy);
     }
 }

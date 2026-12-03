@@ -1,0 +1,57 @@
+The difference in time consuption before and after adding the indexes may seem miniscule.
+However, this isn't a sign of the indexes being insignificant for optimizing performance.
+We believe the small improvements in performance are due to the smaller size of our tables,
+and that the indexes would show greater improvements on tables with 10,000+ rows
+- For context:
+    - The media table has 1272 rows
+    - The tag table has 37 rows
+    - The media_tags table has 3599 rows
+
+
+Index: create index idx_tag_name on tag(tagName);
+
+    - Affected query:
+        with M as (
+            select mediaId, mediaType, title, releaseYear, imageURL
+            from media
+            %s
+            %s
+            limit ?
+        )
+        select M.mediaId, M.mediaType, M.title, M.releaseYear, M.imageURL, T.tagId, T.tagName
+        from M
+        left join media_tags MT
+            on M.mediaId = MT.mediaId
+        left join tag T
+            on MT.tagId = T.tagId
+
+    - This query is the one used on the Home Page (http://localhost:5173/)
+
+    - To specifically test performance, I used the following version of the query:
+        with M as (
+            select mediaId, mediaType, title, releaseYear, imageURL
+            from media
+            where 'Action' in
+	            (select T.tagName
+                from media_tags MT
+                left join tag T
+                    on MT.tagId = T.tagId
+                where MT.mediaId = media.mediaId)
+            order by title
+            limit 1200
+        )
+        select M.mediaId, M.mediaType, M.title, M.releaseYear, M.imageURL, T.tagId, T.tagName
+        from M
+        left join media_tags MT
+            on M.mediaId = MT.mediaId
+        left join tag T
+            on MT.tagId = T.tagId
+    
+    - After extensive testing, I've found that any version of the Home Page query almost always returned in (0.01 sec)
+    - Therefore, to test performance improvements, I added "explain analyze" to the start of the query to get the exact time consumption
+
+    - Time consumption before index: 3.14 ms (cost=348)
+    - Time consumption after index: 2.89 ms (cost=95.7)
+
+
+Index:

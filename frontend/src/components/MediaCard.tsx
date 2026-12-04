@@ -14,7 +14,13 @@ function Star({ filled }: { filled: boolean }) {
   )
 }
 
-export default function MediaCard({ media, favorited }: { media: Media; favorited: boolean }) {
+export default function MediaCard({
+  media,
+  favorited,
+}: {
+  media: Media
+  favorited: boolean
+}) {
   // Album covers are square, posters are 2:3.
   const aspect = media.mediaType === 'music' ? 'aspect-square' : 'aspect-[2/3]'
 
@@ -22,14 +28,19 @@ export default function MediaCard({ media, favorited }: { media: Media; favorite
     <div className="w-40 shrink-0">
       <div className={`relative ${aspect} overflow-hidden rounded bg-gray-200`}>
         {media.imageURL ? (
-          <img src={media.imageURL} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <img
+            src={media.imageURL}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
         ) : (
           <div className="flex h-full items-center justify-center p-2 text-center text-sm text-gray-500">
             No image
           </div>
         )}
         <span
-          className="absolute right-1 top-1 rounded bg-black/60 p-1"
+          className="absolute top-1 right-1 rounded bg-black/60 p-1"
           title={favorited ? 'Favorited' : 'Not favorited'}
         >
           <Star filled={favorited} />

@@ -36,7 +36,13 @@ export default function LoginPage() {
     setLoading(true)
     try {
       if (isRegister) {
-        await register({ username, password, passwordRepeat, firstName, lastName })
+        await register({
+          username,
+          password,
+          passwordRepeat,
+          firstName,
+          lastName,
+        })
       }
       // After registering, log straight in with the same credentials.
       setUser(await login(username, password))
@@ -56,7 +62,9 @@ export default function LoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-sm space-y-4 rounded-lg border border-gray-200 p-6 shadow-sm"
       >
-        <h1 className="text-2xl font-semibold">{isRegister ? 'Create account' : 'Log in'}</h1>
+        <h1 className="text-2xl font-semibold">
+          {isRegister ? 'Create account' : 'Log in'}
+        </h1>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
 
@@ -136,7 +144,11 @@ export default function LoginPage() {
 
         <p className="text-center text-sm text-gray-600">
           {isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
-          <button type="button" onClick={switchMode} className="text-blue-600 hover:underline">
+          <button
+            type="button"
+            onClick={switchMode}
+            className="text-blue-600 hover:underline"
+          >
             {isRegister ? 'Log in' : 'Create one'}
           </button>
         </p>

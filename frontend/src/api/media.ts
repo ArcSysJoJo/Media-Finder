@@ -16,7 +16,9 @@ export interface Media {
   tags: Tag[]
 }
 
-export async function getMedia(opts: { mediaType?: MediaType; limit?: number } = {}): Promise<Media[]> {
+export async function getMedia(
+  opts: { mediaType?: MediaType; limit?: number } = {},
+): Promise<Media[]> {
   const params = new URLSearchParams({ limit: String(opts.limit ?? 50) })
   if (opts.mediaType) params.set('mediaType', opts.mediaType)
   const res = await apiFetch(`/api/media?${params}`)

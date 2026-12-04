@@ -26,7 +26,10 @@ export default function MediaTypeRows({
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    Promise.all([Promise.all(MEDIA_TYPE_ROWS.map((r) => load(r.type))), getFavorites()])
+    Promise.all([
+      Promise.all(MEDIA_TYPE_ROWS.map((r) => load(r.type))),
+      getFavorites(),
+    ])
       .then(([mediaRows, favorites]) => {
         setRows(mediaRows)
         setFavoriteIds(new Set(favorites.map((f) => f.mediaId)))

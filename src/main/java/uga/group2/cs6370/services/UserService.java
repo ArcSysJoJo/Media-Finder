@@ -18,7 +18,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.annotation.SessionScope;
 
-import uga.group2.cs6370.models.User;;
+import uga.group2.cs6370.models.User;
 
 /**
  * This is a service class that enables user related functions.
@@ -72,7 +72,7 @@ public class UserService {
                     boolean isPassMatch = passwordEncoder.matches(password, storedPasswordHash);
                     // Note: 
                     if (isPassMatch) {
-                        String userId = rs.getString("userId");
+                        int userId = rs.getInt("userId");
                         String firstName = rs.getString("firstName");
                         String lastName = rs.getString("lastName");
 

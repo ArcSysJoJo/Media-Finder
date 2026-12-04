@@ -4,8 +4,3 @@
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
-body { margin: 0; }
-.top-bar { padding: 1rem 2rem; border-bottom: 1px solid #ddd; }
-.top-bar a { font-weight: 600; text-decoration: none; color: inherit; }
-main { padding: 1rem 2rem; }
-.error { color: #b00020; }

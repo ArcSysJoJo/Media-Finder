@@ -1,11 +1,18 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import { logout } from './api/auth'
 import { useAuth } from './auth/AuthContext'
 import RequireAuth from './auth/RequireAuth'
+import FavoritesPage from './pages/FavoritesPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
-import MediaPage from './pages/MediaPage'
 import NotFoundPage from './pages/NotFoundPage'
+import RecommendationsPage from './pages/RecommendationsPage'
+
+function tabClass({ isActive }: { isActive: boolean }) {
+  return `border-b-2 py-4 ${
+    isActive ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-600 hover:text-gray-900'
+  }`
+}
 
 export default function App() {
   const { user, setUser } = useAuth()
@@ -17,24 +24,46 @@ export default function App() {
 
   return (
     <>
-      <nav className="top-bar flex justify-between">
-        <Link to="/">Media Finder</Link>
+      <nav className="flex items-center justify-between border-b border-gray-200 px-8">
+        <div className="flex items-center gap-8">
+          <Link to="/" className="py-4 font-semibold">
+            Media Finder
+          </Link>
+          {user && (
+            <div className="flex gap-6">
+              <NavLink to="/" end className={tabClass}>
+                Home
+              </NavLink>
+              <NavLink to="/favorites" className={tabClass}>
+                Favorites
+              </NavLink>
+              <NavLink to="/recommendations" className={tabClass}>
+                Recommendations
+              </NavLink>
+            </div>
+          )}
+        </div>
         {user ? (
           <div className="flex items-center gap-4">
-            <span>{user.firstName} {user.lastName}</span>
+            <span>
+              {user.firstName} {user.lastName}
+            </span>
             <button onClick={handleLogout} className="text-blue-600 hover:underline">
               Log out
             </button>
           </div>
         ) : (
-          <Link to="/login">Log in</Link>
+          <Link to="/login" className="py-4">
+            Log in
+          </Link>
         )}
       </nav>
-      <main>
+      <main className="px-8 py-6">
         <Routes>
           <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
+          <Route path="/recommendations" element={<RequireAuth><RecommendationsPage /></RequireAuth>} />
+          <Route path="/favorites" element={<RequireAuth><FavoritesPage /></RequireAuth>} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/media" element={<RequireAuth><MediaPage /></RequireAuth>} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

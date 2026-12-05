@@ -27,5 +27,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   // Wait for /api/me so a refresh doesn't flash the login page.
   if (loading) return null
 
-  return <AuthContext.Provider value={{ user, setUser }}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={{ user, setUser }}>
+      {children}
+    </AuthContext.Provider>
+  )
 }

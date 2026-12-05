@@ -10,7 +10,9 @@ import RecommendationsPage from './pages/RecommendationsPage'
 
 function tabClass({ isActive }: { isActive: boolean }) {
   return `border-b-2 py-4 ${
-    isActive ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-600 hover:text-gray-900'
+    isActive
+      ? 'border-blue-600 text-blue-600'
+      : 'border-transparent text-gray-600 hover:text-gray-900'
   }`
 }
 
@@ -48,7 +50,10 @@ export default function App() {
             <span>
               {user.firstName} {user.lastName}
             </span>
-            <button onClick={handleLogout} className="text-blue-600 hover:underline">
+            <button
+              onClick={handleLogout}
+              className="text-blue-600 hover:underline"
+            >
               Log out
             </button>
           </div>
@@ -60,9 +65,30 @@ export default function App() {
       </nav>
       <main className="px-8 py-6">
         <Routes>
-          <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
-          <Route path="/recommendations" element={<RequireAuth><RecommendationsPage /></RequireAuth>} />
-          <Route path="/favorites" element={<RequireAuth><FavoritesPage /></RequireAuth>} />
+          <Route
+            path="/"
+            element={
+              <RequireAuth>
+                <HomePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/recommendations"
+            element={
+              <RequireAuth>
+                <RecommendationsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/favorites"
+            element={
+              <RequireAuth>
+                <FavoritesPage />
+              </RequireAuth>
+            }
+          />
           <Route path="/login" element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

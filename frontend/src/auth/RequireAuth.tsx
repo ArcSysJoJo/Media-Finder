@@ -5,6 +5,7 @@ import { useAuth } from './AuthContext'
 export default function RequireAuth({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const location = useLocation()
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (!user)
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />
   return children
 }

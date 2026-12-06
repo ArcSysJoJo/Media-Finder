@@ -105,10 +105,11 @@ public class FavoriteService {
                             rs.getString("releaseYear"),
                             rs.getString("imageURL"));
                     }
-                    mediaToAdd.getTags().add(new Tag(
-                        rs.getInt("tagId"),
-                        rs.getString("tagName")
-                    ));
+                    int tagId = rs.getInt("tagId");
+                    String tagName = rs.getString("tagName");
+                    if (tagId > 0 && tagName != null) {
+                        mediaToAdd.getTags().add(new Tag(tagId, tagName));
+                    }
                 }
                 if (mediaToAdd != null) { // Add the last Media object to the list
                     FavList.add(mediaToAdd);

@@ -24,3 +24,4 @@ AI Usage:
 - AI was used to assist in the structure setup for the springboot + react combo to get things initially working dummy code.
 - AI was used to assist in creating the Python script (`generate_seed.py`) that generated `data.sql`
 - AI was used to assist in designing of the frontend as I (quentin) am not the best at frontend work
+- AI was used to assist in creating the seed_users.sql script since it is difficult to come up with large user data and favorites to test the reccomendation engine

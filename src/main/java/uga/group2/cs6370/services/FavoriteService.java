@@ -6,6 +6,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 
 import javax.sql.DataSource;
 
@@ -118,5 +122,31 @@ public class FavoriteService {
             }
         }
         return FavList;
+    }
+
+    public Map<Integer, Set<Integer>> getAllFavoriteIds() throws SQLException {
+        String sql = """
+            SELECT userId, mediaId
+            FROM favorites
+            """;
+
+            Map<Integer, Set<Integer>> userFavoritesMap = new HashMap<>();
+
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql);
+                ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                int userId = rs.getInt("userId");
+                int mediaId = rs.getInt("mediaId");
+                if (userFavoritesMap.containsKey(userId)) {
+                    userFavoritesMap.get(userId).add(mediaId);
+                } else {
+                    Set<Integer> mediaIds = new HashSet<>();
+                    mediaIds.add(mediaId);
+                    userFavoritesMap.put(userId, mediaIds);
+                }
+            }
+        }
+        return userFavoritesMap;
     }
 }

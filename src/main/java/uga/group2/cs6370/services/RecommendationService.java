@@ -4,6 +4,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,7 +16,7 @@ import uga.group2.cs6370.models.Tag;
 
 @Service
 public class RecommendationService {
-    private record ScoredMedia(Media media, int score) {}
+    private record ScoredMedia(Media media, double score) {}
 
     private final FavoriteService favoriteService;
     private final MediaService mediaService;
@@ -48,6 +51,8 @@ public class RecommendationService {
 
         List<ScoredMedia> scoredCandidates = new ArrayList<>();
 
+        Map<Integer, Double> tagScores = new HashMap<>();
+
         HashMap<Integer, Integer> candidateTagCountMap = new HashMap<>(); // used to normalize so rarer tags are worth more
         for (Media candidate : candidates) { // should not be ran every time in a productoin system but small enough for this project
             for (Tag tag : candidate.getTags()) {
@@ -59,20 +64,38 @@ public class RecommendationService {
             if (favoriteMediaIds.contains(candidate.getMediaId())) {
                 continue; // skip if the candidate is already a favorite
             }
-            int score = 0;
+            double score = 0;
             for (Tag tag : candidate.getTags()) {  
                 double rarityWeight = 1.0 / Math.log(2 + candidateTagCountMap.getOrDefault(tag.getTagId(), 1)); // rarer tags are worth more
-                score += (int)((rarityWeight * tagCountMap.getOrDefault(tag.getTagId(), 0)) * 1000); // multiply by the number of times the user has favor              
+                score += rarityWeight * tagCountMap.getOrDefault(tag.getTagId(), 0); // weighted by how many of the user's favorites have this tag
             }
             if (!candidate.getTags().isEmpty()) {
-                score = (int)(score / Math.sqrt(candidate.getTags().size())); // normalize to avoid winning from volume
+                score /= Math.sqrt(candidate.getTags().size()); // normalize to avoid winning from volume
             }
             if (score > 0) { // only add candidates that have a score greater than 0
-                scoredCandidates.add(new ScoredMedia(candidate, score));
+                tagScores.put(candidate.getMediaId(), score);
             }
         }
 
-        scoredCandidates.sort((a, b) -> Integer.compare(b.score, a.score)); // sort by score desc
+        Map<Integer, Double> cfScores = collaborativeScores(userID, new HashSet<>(favoriteMediaIds));
+
+
+        double maxTagScore = tagScores.values().stream().max(Double::compare).orElse(1.0);
+        double maxCfScore = cfScores.values().stream().max(Double::compare).orElse(1.0);
+
+        for (Media candidate : candidates) {
+            if (favoriteMediaIds.contains(candidate.getMediaId())) {
+                continue; // skip if the candidate is already a favorite
+            }
+            double tagScore = tagScores.getOrDefault(candidate.getMediaId(), 0.0) / maxTagScore; // normalize to 0-1
+            double cfScore = cfScores.getOrDefault(candidate.getMediaId(), 0.0) / maxCfScore; // normalize to 0-1
+            double combinedScore = tagScore + cfScore; // both are 0-1, so they count equally
+            if (combinedScore > 0) { // only add candidates that have a score greater than 0
+                scoredCandidates.add(new ScoredMedia(candidate, combinedScore));
+            }
+        }
+
+        scoredCandidates.sort((a, b) -> Double.compare(b.score, a.score)); // sort by score desc
 
         for (int i = 0; i < Math.min(limit, scoredCandidates.size()); i++) {
             recs.add(scoredCandidates.get(i).media);
@@ -80,4 +103,38 @@ public class RecommendationService {
         return recs;
 
     }
+
+    private Map<Integer, Double> collaborativeScores(int userID, Set<Integer> currentFavorites) throws SQLException {
+        Map<Integer, Set<Integer>> allFavs = favoriteService.getAllFavoriteIds();
+        Map<Integer, Double> scores = new HashMap<>();
+
+        for (Map.Entry<Integer, Set<Integer>> entry : allFavs.entrySet()) {
+            int otherUserId = entry.getKey();
+            Set<Integer> otherFavorites = entry.getValue();
+
+            if (otherUserId == userID) {
+                continue; // skip the current user
+            }
+
+            double similarity = jaccardSimilarity(currentFavorites, otherFavorites);
+            if (similarity > 0) {
+                for (Integer mediaId : otherFavorites) {
+                    if (!currentFavorites.contains(mediaId)) { // only recommend media not already favorited
+                        scores.put(mediaId, scores.getOrDefault(mediaId, 0.0) + similarity);
+                    }
+                }
+            }
+        }
+
+        return scores;
+    }
+
+    private double jaccardSimilarity(Set<Integer> setA, Set<Integer> setB) {
+        Set<Integer> intersection = new HashSet<>(setA);
+        intersection.retainAll(setB);
+        Set<Integer> union = new HashSet<>(setA);
+        union.addAll(setB);
+        return (double) intersection.size() / union.size();
+    }
+
 }

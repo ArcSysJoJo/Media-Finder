@@ -66,3 +66,30 @@ left join media_tags MT
     on M.mediaId = MT.mediaId
 left join tag T
     on MT.tagId = T.tagId
+
+
+--favorite page
+
+--Inserts record into favorite table once a user likes a piece of media
+ INSERT INTO favorites (userId, mediaId) VALUES (?, ?)
+
+--Deletes record from favorite table once a user unlikes a piece of media
+ DELETE FROM favorites WHERE userId = ? AND mediaId = ?
+
+--Retrives all favorites of a particular user along with corresponding tags for that media
+ SELECT
+            m.mediaId,
+            m.mediaType,
+            m.title,
+            m.releaseYear,
+            m.imageURL,
+            t.tagId,
+            t.tagName
+        FROM favorites f
+        JOIN media m
+            ON f.mediaId = m.mediaId
+        LEFT JOIN media_tags mt
+            ON m.mediaId = mt.mediaId
+        LEFT JOIN tag t
+            ON mt.tagId = t.tagId
+        WHERE f.userId = ?

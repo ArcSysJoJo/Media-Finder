@@ -1,4 +1,8 @@
+
+import { useState } from 'react'
 import type { Media } from '../api/media'
+import { useAuth } from '../auth/AuthContext'
+import { apiFetch } from '../api/client'
 
 function Star({ filled }: { filled: boolean }) {
   return (
@@ -21,8 +25,38 @@ export default function MediaCard({
   media: Media
   favorited: boolean
 }) {
-  // Album covers are square, posters are 2:3.
-  const aspect = media.mediaType === 'music' ? 'aspect-square' : 'aspect-[2/3]'
+  const { user } = useAuth()
+
+  const [isFavorited, setIsFavorited] = useState(favorited)
+  const [loading, setLoading] = useState(false)
+
+  const aspect =
+    media.mediaType === 'music' ? 'aspect-square' : 'aspect-[2/3]'
+
+  async function handleFavorite() {
+    if (loading || !user) return
+
+    setLoading(true)
+
+    try {
+      const response = await apiFetch(
+        `/api/favorites/${media.mediaId}`,
+        {
+          method: isFavorited ? 'DELETE' : 'POST',
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error('Unable to update favorite')
+      }
+
+      setIsFavorited(!isFavorited)
+    } catch (error) {
+      console.error('Error updating favorite:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="w-40 shrink-0">
@@ -39,16 +73,26 @@ export default function MediaCard({
             No image
           </div>
         )}
-        <span
-          className="absolute top-1 right-1 rounded bg-black/60 p-1"
-          title={favorited ? 'Favorited' : 'Not favorited'}
+
+        <button
+          type="button"
+          onClick={handleFavorite}
+          disabled={loading || !user}
+          className="absolute top-1 right-1 rounded bg-black/60 p-1 hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-50"
+          title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+          aria-label={
+            isFavorited ? 'Remove from favorites' : 'Add to favorites'
+          }
+          aria-pressed={isFavorited}
         >
-          <Star filled={favorited} />
-        </span>
+          <Star filled={isFavorited} />
+        </button>
       </div>
+
       <p className="mt-1 truncate text-sm font-medium" title={media.title}>
         {media.title}
       </p>
+
       <p className="text-xs text-gray-500">{media.releaseYear}</p>
     </div>
   )

@@ -1,4 +1,8 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { Media } from '../api/media'
+import { useAuth } from '../auth/AuthContext'
+import { apiFetch } from '../api/client'
 
 function Star({ filled }: { filled: boolean }) {
   return (
@@ -21,35 +25,74 @@ export default function MediaCard({
   media: Media
   favorited: boolean
 }) {
-  // Album covers are square, posters are 2:3.
-  const aspect = media.mediaType === 'music' ? 'aspect-square' : 'aspect-[2/3]'
+  const { user } = useAuth()
+
+  const [isFavorited, setIsFavorited] = useState(favorited)
+  const [loading, setLoading] = useState(false)
+
+  const aspect =
+    media.mediaType === 'music' ? 'aspect-square' : 'aspect-[2/3]'
+
+  async function handleFavorite() {
+    if (loading || !user) return
+
+    setLoading(true)
+
+    try {
+      const response = await apiFetch(
+        `/api/favorites/${media.mediaId}`,
+        {
+          method: isFavorited ? 'DELETE' : 'POST',
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error('Unable to update favorite')
+      }
+
+      setIsFavorited(!isFavorited)
+    } catch (error) {
+      console.error('Error updating favorite:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
-    <div className="w-40 shrink-0">
-      <div className={`relative ${aspect} overflow-hidden rounded bg-gray-200`}>
-        {media.imageURL ? (
-          <img
-            src={media.imageURL}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center p-2 text-center text-sm text-gray-500">
-            No image
-          </div>
-        )}
-        <span
-          className="absolute top-1 right-1 rounded bg-black/60 p-1"
-          title={favorited ? 'Favorited' : 'Not favorited'}
-        >
-          <Star filled={favorited} />
-        </span>
-      </div>
-      <p className="mt-1 truncate text-sm font-medium" title={media.title}>
-        {media.title}
-      </p>
-      <p className="text-xs text-gray-500">{media.releaseYear}</p>
+    <div className="relative w-40 shrink-0">
+      <Link to={`/${media.mediaType}/${media.mediaId}`}>
+        <div className={`${aspect} overflow-hidden rounded bg-gray-200`}>
+          {media.imageURL ? (
+            <img
+              src={media.imageURL}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center p-2 text-center text-sm text-gray-500">
+              No image
+            </div>
+          )}
+        </div>
+        <p className="mt-1 truncate text-sm font-medium" title={media.title}>
+          {media.title}
+        </p>
+        <p className="text-xs text-gray-500">{media.releaseYear}</p>
+      </Link>
+
+      {/* Outside the Link so clicking the star doesn't open the details page */}
+      <button
+        type="button"
+        onClick={handleFavorite}
+        disabled={loading || !user}
+        className="absolute top-1 right-1 rounded bg-black/60 p-1 hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-50"
+        title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+        aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+        aria-pressed={isFavorited}
+      >
+        <Star filled={isFavorited} />
+      </button>
     </div>
   )
 }

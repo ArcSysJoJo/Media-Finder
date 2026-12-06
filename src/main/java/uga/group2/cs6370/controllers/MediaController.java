@@ -4,10 +4,8 @@ import java.sql.SQLException;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import uga.group2.cs6370.models.Media;
 import uga.group2.cs6370.services.MediaService;
@@ -35,5 +33,12 @@ public class MediaController {
         // mediaType = "movie", "TV", or "music"
         // sortBy = "title" or "releaseYear"
         return mediaService.getMedia(limit, mediaType, tagName, orderBy);
+    }
+
+    @GetMapping("/{type}/{id}")
+    public ResponseEntity<Media> getMediaById(@PathVariable Media.MediaType type, @PathVariable int id) throws SQLException {
+        Media media = mediaService.getMediaById(type, id);
+        // Returns 404 not found if media does not exist
+        return media == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(media);
     }
 }

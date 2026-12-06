@@ -1,5 +1,5 @@
-
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { Media } from '../api/media'
 import { useAuth } from '../auth/AuthContext'
 import { apiFetch } from '../api/client'
@@ -59,41 +59,40 @@ export default function MediaCard({
   }
 
   return (
-    <div className="w-40 shrink-0">
-      <div className={`relative ${aspect} overflow-hidden rounded bg-gray-200`}>
-        {media.imageURL ? (
-          <img
-            src={media.imageURL}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center p-2 text-center text-sm text-gray-500">
-            No image
-          </div>
-        )}
+    <div className="relative w-40 shrink-0">
+      <Link to={`/${media.mediaType}/${media.mediaId}`}>
+        <div className={`${aspect} overflow-hidden rounded bg-gray-200`}>
+          {media.imageURL ? (
+            <img
+              src={media.imageURL}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center p-2 text-center text-sm text-gray-500">
+              No image
+            </div>
+          )}
+        </div>
+        <p className="mt-1 truncate text-sm font-medium" title={media.title}>
+          {media.title}
+        </p>
+        <p className="text-xs text-gray-500">{media.releaseYear}</p>
+      </Link>
 
-        <button
-          type="button"
-          onClick={handleFavorite}
-          disabled={loading || !user}
-          className="absolute top-1 right-1 rounded bg-black/60 p-1 hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-50"
-          title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
-          aria-label={
-            isFavorited ? 'Remove from favorites' : 'Add to favorites'
-          }
-          aria-pressed={isFavorited}
-        >
-          <Star filled={isFavorited} />
-        </button>
-      </div>
-
-      <p className="mt-1 truncate text-sm font-medium" title={media.title}>
-        {media.title}
-      </p>
-
-      <p className="text-xs text-gray-500">{media.releaseYear}</p>
+      {/* Outside the Link so clicking the star doesn't open the details page */}
+      <button
+        type="button"
+        onClick={handleFavorite}
+        disabled={loading || !user}
+        className="absolute top-1 right-1 rounded bg-black/60 p-1 hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-50"
+        title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+        aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+        aria-pressed={isFavorited}
+      >
+        <Star filled={isFavorited} />
+      </button>
     </div>
   )
 }

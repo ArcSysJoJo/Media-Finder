@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { Media } from '../api/media'
 
 function Star({ filled }: { filled: boolean }) {
@@ -25,31 +26,35 @@ export default function MediaCard({
   const aspect = media.mediaType === 'music' ? 'aspect-square' : 'aspect-[2/3]'
 
   return (
-    <div className="w-40 shrink-0">
-      <div className={`relative ${aspect} overflow-hidden rounded bg-gray-200`}>
-        {media.imageURL ? (
-          <img
-            src={media.imageURL}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center p-2 text-center text-sm text-gray-500">
-            No image
-          </div>
-        )}
-        <span
-          className="absolute top-1 right-1 rounded bg-black/60 p-1"
-          title={favorited ? 'Favorited' : 'Not favorited'}
+    <Link to={`/${media.mediaType}/${media.mediaId}`}>
+      <div className="w-40 shrink-0">
+        <div
+          className={`relative ${aspect} overflow-hidden rounded bg-gray-200`}
         >
-          <Star filled={favorited} />
-        </span>
+          {media.imageURL ? (
+            <img
+              src={media.imageURL}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center p-2 text-center text-sm text-gray-500">
+              No image
+            </div>
+          )}
+          <span
+            className="absolute top-1 right-1 rounded bg-black/60 p-1"
+            title={favorited ? 'Favorited' : 'Not favorited'}
+          >
+            <Star filled={favorited} />
+          </span>
+        </div>
+        <p className="mt-1 truncate text-sm font-medium" title={media.title}>
+          {media.title}
+        </p>
+        <p className="text-xs text-gray-500">{media.releaseYear}</p>
       </div>
-      <p className="mt-1 truncate text-sm font-medium" title={media.title}>
-        {media.title}
-      </p>
-      <p className="text-xs text-gray-500">{media.releaseYear}</p>
-    </div>
+    </Link>
   )
 }

@@ -12,8 +12,7 @@ import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import uga.group2.cs6370.models.Media;
-import uga.group2.cs6370.models.Tag;
+import uga.group2.cs6370.models.*;
 
 /**
  * Media related queries.
@@ -128,5 +127,61 @@ public class MediaService {
             }
         }
         return mediaList;
+    }
+
+    public Media getMediaById(Media.MediaType type, int id) throws SQLException {
+        // Match type to database table name
+        String table = switch (type) {
+            case movie -> "movie";
+            case TV -> "tv_show";
+            case music -> "music_track";
+        };
+
+        final String sql = """
+                select *
+                from media M
+                join %s X on M.mediaid = X.mediaid
+                left join media_tags MT
+                    on M.mediaId = MT.mediaId
+                left join tag T
+                    on MT.tagId = T.tagId
+                where M.mediaid = ?
+                """.formatted(table);
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, id);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                Media media = null;
+                while (rs.next()) {
+                    if (media == null) {
+                        media = mapRow(type, rs);
+                    }
+                    int tagId = rs.getInt("tagId");
+                    if (!rs.wasNull()) {          // in case of no tags through left join
+                        media.getTags().add(new Tag(tagId, rs.getString("tagName")));
+                    }
+                }
+                return media;
+            }
+        }
+    }
+
+    private static Media mapRow(Media.MediaType type, ResultSet rs) throws SQLException {
+        int id = rs.getInt("mediaId");
+        String title = rs.getString("title");
+        String year = rs.getString("releaseYear");
+        String img = rs.getString("imageURL");
+
+        return switch (type) {
+            case movie -> new Movie(id, title, year, img,
+                    rs.getString("overview"), rs.getInt("runtimeMinutes"), rs.getString("tmdbRating"));
+            case TV -> new TvShow(id, title, year, img,
+                    rs.getString("overview"), rs.getInt("seasonCount"), rs.getString("tmdbRating"));
+            case music -> new MusicTrack(id, title, year, img,
+                    rs.getString("artistName"), rs.getString("albumName"), rs.getInt("durationSeconds"));
+        };
     }
 }

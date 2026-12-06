@@ -107,7 +107,7 @@ public class FavoriteService {
                     }
                     int tagId = rs.getInt("tagId");
                     String tagName = rs.getString("tagName");
-                    if (tagId > 0 && tagName != null) {
+                    if (tagId > 0 && tagName != null) { // fix implemented because on left join tags can be null, so we have to avoid the behavior of addiing extra null tags
                         mediaToAdd.getTags().add(new Tag(tagId, tagName));
                     }
                 }

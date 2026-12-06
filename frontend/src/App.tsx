@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RecommendationsPage from './pages/RecommendationsPage'
+import DetailsPage from './pages/DetailsPage'
 
 function tabClass({ isActive }: { isActive: boolean }) {
   return `border-b-2 py-4 ${
@@ -91,6 +92,14 @@ export default function App() {
           />
           <Route path="/login" element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
+          <Route
+            path="/:mediatype/:mediaId"
+            element={
+              <RequireAuth>
+                <DetailsPage />
+              </RequireAuth>
+            }
+          />
         </Routes>
       </main>
     </>

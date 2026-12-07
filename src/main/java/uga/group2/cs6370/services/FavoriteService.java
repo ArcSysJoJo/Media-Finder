@@ -6,6 +6,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 
 import javax.sql.DataSource;
 
@@ -107,7 +111,7 @@ public class FavoriteService {
                     }
                     int tagId = rs.getInt("tagId");
                     String tagName = rs.getString("tagName");
-                    if (tagId > 0 && tagName != null) {
+                    if (tagId > 0 && tagName != null) { // fix implemented because on left join tags can be null, so we have to avoid the behavior of addiing extra null tags
                         mediaToAdd.getTags().add(new Tag(tagId, tagName));
                     }
                 }
@@ -118,5 +122,31 @@ public class FavoriteService {
             }
         }
         return FavList;
+    }
+
+    public Map<Integer, Set<Integer>> getAllFavoriteIds() throws SQLException {
+        String sql = """
+            SELECT userId, mediaId
+            FROM favorites
+            """;
+
+            Map<Integer, Set<Integer>> userFavoritesMap = new HashMap<>();
+
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql);
+                ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                int userId = rs.getInt("userId");
+                int mediaId = rs.getInt("mediaId");
+                if (userFavoritesMap.containsKey(userId)) {
+                    userFavoritesMap.get(userId).add(mediaId);
+                } else {
+                    Set<Integer> mediaIds = new HashSet<>();
+                    mediaIds.add(mediaId);
+                    userFavoritesMap.put(userId, mediaIds);
+                }
+            }
+        }
+        return userFavoritesMap;
     }
 }

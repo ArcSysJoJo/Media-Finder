@@ -3,7 +3,7 @@
 /*
 Registers a new user with the given details.
 
-Page URL: http://localhost:5173/register
+Page URL: http://localhost:5173/login (the login page has a "Create one" option for registering)
 */
 insert into user (username, password, firstName, lastName) values (?, ?, ?, ?)
 
@@ -68,28 +68,115 @@ left join tag T
     on MT.tagId = T.tagId
 
 
---favorite page
+-- Media Details Page
 
---Inserts record into favorite table once a user likes a piece of media
- INSERT INTO favorites (userId, mediaId) VALUES (?, ?)
+/*
+Retrieves a single piece of media with its type-specific details (overview, runtime, rating for movies;
+seasons for TV; artist, album, duration for music) and its tags, for the details page.
+The %s is replaced with the table for the media's type: movie, tv_show, or music_track.
 
---Deletes record from favorite table once a user unlikes a piece of media
- DELETE FROM favorites WHERE userId = ? AND mediaId = ?
+Page URL: http://localhost:5173/:mediatype/:mediaId (for example http://localhost:5173/movie/1)
+*/
+select *
+from media M
+join %s X on M.mediaid = X.mediaid
+left join media_tags MT
+    on M.mediaId = MT.mediaId
+left join tag T
+    on MT.tagId = T.tagId
+where M.mediaid = ?
 
---Retrives all favorites of a particular user along with corresponding tags for that media
- SELECT
-            m.mediaId,
-            m.mediaType,
-            m.title,
-            m.releaseYear,
-            m.imageURL,
-            t.tagId,
-            t.tagName
-        FROM favorites f
-        JOIN media m
-            ON f.mediaId = m.mediaId
-        LEFT JOIN media_tags mt
-            ON m.mediaId = mt.mediaId
-        LEFT JOIN tag t
-            ON mt.tagId = t.tagId
-        WHERE f.userId = ?
+
+-- Favorites
+
+/*
+Adds a piece of media to the logged-in user's favorites when they click the star on a media card.
+
+Page URLs: http://localhost:5173/, http://localhost:5173/favorites, http://localhost:5173/recommendations
+(every page that shows media cards)
+*/
+INSERT INTO favorites (userId, mediaId) VALUES (?, ?)
+
+/*
+Removes a piece of media from the logged-in user's favorites when they click a filled star.
+
+Page URLs: http://localhost:5173/, http://localhost:5173/favorites, http://localhost:5173/recommendations
+*/
+DELETE FROM favorites WHERE userId = ? AND mediaId = ?
+
+/*
+Retrieves all of the logged-in user's favorites with their tags.
+Used to list the favorites page, to fill in the stars on media cards, as the starting point of the
+tag-based recommendations, and to build the user's taste summary for the chat assistant.
+
+Page URLs: http://localhost:5173/favorites, http://localhost:5173/, http://localhost:5173/recommendations
+*/
+SELECT
+    m.mediaId,
+    m.mediaType,
+    m.title,
+    m.releaseYear,
+    m.imageURL,
+    t.tagId,
+    t.tagName
+FROM favorites f
+JOIN media m
+    ON f.mediaId = m.mediaId
+LEFT JOIN media_tags mt
+    ON m.mediaId = mt.mediaId
+LEFT JOIN tag t
+    ON mt.tagId = t.tagId
+WHERE f.userId = ?
+ORDER BY m.title, t.tagName
+
+
+-- Recommendations Page
+
+/*
+Retrieves every user's favorites as (userId, mediaId) pairs for collaborative filtering:
+the recommendation engine compares the logged-in user's favorites with every other user's
+(Jaccard similarity) and recommends what similar users favorited.
+
+The recommendations page also reuses two queries listed above: the user's favorites (for the
+tag frequency map) and the home page media query (to get every candidate of a type with its tags).
+
+Page URL: http://localhost:5173/recommendations
+*/
+SELECT userId, mediaId
+FROM favorites
+
+
+-- Chat Assistant (Recommendations Page)
+
+/*
+The chat assistant writes its own SELECT queries at runtime from the user's question, so there is no
+fixed query to list. 
+
+The queries below are real examples the assistant wrote during testing.
+
+Page URL: http://localhost:5173/recommendations
+*/
+
+-- Example: "how many horror movies are there?"
+SELECT COUNT(DISTINCT m.mediaId) AS horror_movie_count
+FROM media m
+JOIN movie mo ON m.mediaId = mo.mediaId
+JOIN media_tags mt ON m.mediaId = mt.mediaId
+JOIN tag t ON mt.tagId = t.tagId
+WHERE m.mediaType = 'movie'
+  AND t.tagName = 'Horror';
+
+-- Example: "which of my favorites came out before 2000?" (userId comes from the session)
+SELECT m.title, m.mediaType, m.releaseYear
+FROM media m
+JOIN favorites f ON f.mediaId = m.mediaId
+WHERE f.userId = ?
+  AND CAST(m.releaseYear AS UNSIGNED) < 2000
+LIMIT 50;
+
+-- Example: "5 newest TV shows"
+SELECT title, mediaType, releaseYear
+FROM media
+WHERE mediaType = 'TV'
+ORDER BY CAST(releaseYear AS UNSIGNED) DESC
+LIMIT 5;

@@ -35,3 +35,4 @@ AI Usage:
 - AI was used to assist in designing of the frontend as I (quentin) am not the best at frontend work
 - AI was used to assist in creating the seed_users.sql script since it is difficult to come up with large user data and favorites to test the reccomendation engine
 - AI was used to learn how to setup a second data source in a spring project
+- AI was used to assist in the prompting and tooling for the chat bot as it is fairly complex and no one has experience making AI apps with springboot in the group

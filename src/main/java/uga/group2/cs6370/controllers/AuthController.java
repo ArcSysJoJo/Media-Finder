@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.http.ResponseEntity;
 
 import uga.group2.cs6370.dtos.LoginRequest;
+import uga.group2.cs6370.services.ChatSession;
 import uga.group2.cs6370.services.UserService;
 
 import uga.group2.cs6370.models.User;
@@ -28,14 +29,16 @@ public class AuthController {
 
     // UserService has user login and registration related functions.
     private final UserService userService;
+    private final ChatSession chatSession;
 
     /**
     * See notes in AuthInterceptor.java regarding how this works 
     * through dependency injection and inversion of control.
     */
     @Autowired
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, ChatSession chatSession) {
         this.userService = userService;
+        this.chatSession = chatSession;
     }
 
     /**
@@ -49,6 +52,7 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<Void> logout() {
         userService.unAuthenticate();
+        chatSession.clear(); // the chat ends with the login
         return ResponseEntity.noContent().build();
     }
 }

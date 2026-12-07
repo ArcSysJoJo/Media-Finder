@@ -15,6 +15,15 @@ Frontend:
 docker exec -i mysql-server-x370 mysql -uroot -pmysqlpass < ddl.sql
 docker exec -i mysql-server-x370 mysql -uroot -pmysqlpass < data.sql
 
+# optional fake users (password: seedpass123)
+docker exec -i mysql-server-x370 mysql -uroot -pmysqlpass < seed_users.sql
+
+# secrets, then fill it in
+cp .env.example .env
+
+# read-only chatbot db user (uses CHAT_DB_PASSWORD from .env)
+sed "s/CHANGE_ME/$(grep '^CHAT_DB_PASSWORD=' .env | cut -d= -f2)/g" chat_user.sql | docker exec -i mysql-server-x370 mysql -uroot -pmysqlpass
+
 # dev: two terminals, open http://localhost:5173
 mvn spring-boot:run
 cd frontend && npm install && npm run dev
@@ -25,3 +34,4 @@ AI Usage:
 - AI was used to assist in creating the Python script (`generate_seed.py`) that generated `data.sql`
 - AI was used to assist in designing of the frontend as I (quentin) am not the best at frontend work
 - AI was used to assist in creating the seed_users.sql script since it is difficult to come up with large user data and favorites to test the reccomendation engine
+- AI was used to learn how to setup a second data source in a spring project

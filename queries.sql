@@ -76,7 +76,7 @@ Possible options for second %s:
     "order by releaseYear desc"
     "order by title"
 
-Page URL: http://localhost:5173/ &http://localhost:5173/favorites
+Page URL: http://localhost:5173/ &http://localhost:5173/reccomdendations
 */
 with M as (
     select mediaId, mediaType, title, releaseYear, imageURL

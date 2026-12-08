@@ -1,6 +1,30 @@
 # CSCI-6370-Term-Project | Media Finder
-Make database of media consumption habits (e.g. music, tv shows, movies) and it can give recommendations. It can make recommendations based on different types of media (e.g. recommend a tv show based on someone's music taste)
-
+Make a database driven app of media consumption habits (e.g. music, tv shows, movies) and it can give recommendations. It can make recommendations based on different types of media (e.g. recommend a tv show based on someone's music taste) and other users with similiar taste.
+---
+# Contributions
+- Quentin
+    - Created the chatbot system
+    - Seeded the database with the fake users
+    - Created the baseline frontend for the app which was added upon by others
+- Nathan
+    - Created draft for `prelim.pdf`
+    - Created ER Model and `db_design.pdf`
+    - Created `ddl.sql` and `generate_seed.py` to generate `data.sql`
+    - Created `datasource.txt`
+    - Added the Java `models` files
+    - Implemented User Signup and Login backend
+    - Implemented Home Page backend
+- Jack
+    - Implemented recommendation engine backend
+    - Added collaborative filtering to recommendation algorithm
+    - Wrote frontend for recommendation page
+- Kyle
+    - Implemented Favorite backend
+    - Wrote front-end for favoriting using star button
+- Evan
+    - Implemented the details page for individual media in the frontend and backend
+    - Added the "more like this" frontend/backend functionality
+    - Wrote frontend for favoriting on details page and optimized frontend favoriting logic
 ---
 # Stack
 Backend:

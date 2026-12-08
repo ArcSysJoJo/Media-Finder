@@ -54,4 +54,32 @@ Index: create index idx_tag_name on tag(tagName);
     - Time consumption after index: 2.89 ms (cost=95.7)
 
 
-Index:
+Index: create index idx_media_type_title on media(mediaType, title);
+
+    - Affected query: the same Home Page query shown above (also used to get candidates for the Recommendations Page)
+
+    - This query is the one used on the Home Page (http://localhost:5173/) and the Recommendations Page (http://localhost:5173/recommendations)
+
+    - To specifically test performance, I used the following version of the query:
+        with M as (
+            select mediaId, mediaType, title, releaseYear, imageURL
+            from media
+            where mediaType = 'movie'
+            order by title
+            limit 30
+        )
+        select M.mediaId, M.mediaType, M.title, M.releaseYear, M.imageURL, T.tagId, T.tagName
+        from M
+        left join media_tags MT
+            on M.mediaId = MT.mediaId
+        left join tag T
+            on MT.tagId = T.tagId
+
+    - This matches what the Home Page runs for each row (one media type, sorted by title, limit 30)
+    - Like the first index, I added "explain analyze" to the start of the query and averaged 5 runs
+
+    - Without the index, MySQL scans all 1272 rows of media and sorts them by title to find the first 30
+    - With the index, the rows are already grouped by mediaType and sorted by title, so MySQL reads only the first 30 and skips the sort
+
+    - Time consumption before index: 1.05 ms (cost=48780)
+    - Time consumption after index: 0.24 ms (cost=81.1)

@@ -86,4 +86,4 @@ create table if not exists media_tags (
 -- Create indexes
 create index idx_tag_name on tag(tagName);
 
-create index idx_favorites_mediaId on favorites(mediaId);
+create index idx_media_type_title on media(mediaType, title);

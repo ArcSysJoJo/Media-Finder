@@ -1,8 +1,7 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Media } from '../api/media'
 import { useAuth } from '../auth/AuthContext'
-import { apiFetch } from '../api/client'
+import { useFavorite } from '../hooks/useFavorite'
 
 function Star({ filled }: { filled: boolean }) {
   return (
@@ -27,36 +26,9 @@ export default function MediaCard({
 }) {
   const { user } = useAuth()
 
-  const [isFavorited, setIsFavorited] = useState(favorited)
-  const [loading, setLoading] = useState(false)
+  const { isFavorited, loading, toggle } = useFavorite(media.mediaId, favorited)
 
-  const aspect =
-    media.mediaType === 'music' ? 'aspect-square' : 'aspect-[2/3]'
-
-  async function handleFavorite() {
-    if (loading || !user) return
-
-    setLoading(true)
-
-    try {
-      const response = await apiFetch(
-        `/api/favorites/${media.mediaId}`,
-        {
-          method: isFavorited ? 'DELETE' : 'POST',
-        }
-      )
-
-      if (!response.ok) {
-        throw new Error('Unable to update favorite')
-      }
-
-      setIsFavorited(!isFavorited)
-    } catch (error) {
-      console.error('Error updating favorite:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const aspect = media.mediaType === 'music' ? 'aspect-square' : 'aspect-[2/3]'
 
   return (
     <div className="relative w-40 shrink-0">
@@ -84,7 +56,7 @@ export default function MediaCard({
       {/* Outside the Link so clicking the star doesn't open the details page */}
       <button
         type="button"
-        onClick={handleFavorite}
+        onClick={toggle}
         disabled={loading || !user}
         className="absolute top-1 right-1 rounded bg-black/60 p-1 hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-50"
         title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}

@@ -115,10 +115,10 @@ public class MediaService {
                             rs.getString("releaseYear"),
                             rs.getString("imageURL"));
                     }
-                    mediaToAdd.getTags().add(new Tag(
-                        rs.getInt("tagId"),
-                        rs.getString("tagName")
-                    ));
+                    int tagId = rs.getInt("tagId");
+                    if (!rs.wasNull()) { // left join gives a null tag row for media with no tags
+                        mediaToAdd.getTags().add(new Tag(tagId, rs.getString("tagName")));
+                    }
                 }
                 if (mediaToAdd != null) { // Add the last Media object to the list
                     mediaList.add(mediaToAdd);
@@ -183,5 +183,66 @@ public class MediaService {
             case music -> new MusicTrack(id, title, year, img,
                     rs.getString("artistName"), rs.getString("albumName"), rs.getInt("durationSeconds"));
         };
+    }
+
+    public List<Media> getSimilarMedia(Media.MediaType type, int id) throws SQLException {
+        final String sql = """
+            with similar as (
+                select M.mediaId, M.mediaType, M.title, M.releaseYear, M.imageURL,
+                       count(*) as sharedTags
+                from media_tags MT1
+                join media_tags MT2
+                    on MT1.tagId = MT2.tagId
+                   and MT2.mediaId != MT1.mediaId
+                join media M
+                    on M.mediaId = MT2.mediaId
+                where MT1.mediaId = ?
+                  and M.mediaType = ?                  -- same type only (optional)
+                group by M.mediaId, M.mediaType, M.title, M.releaseYear, M.imageURL
+                order by sharedTags desc, M.title
+                limit ?
+            )
+            select S.*, T.tagId, T.tagName
+            from similar S
+            left join media_tags MT on S.mediaId = MT.mediaId
+            left join tag T on MT.tagId = T.tagId
+            order by S.sharedTags desc, S.title, S.mediaId
+            """;
+
+        List<Media> mediaList = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, id);
+            pstmt.setString(2, type.name());
+            pstmt.setInt(3, 10);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                int currentMediaId = 0;
+                Media mediaToAdd = null; // Placeholder value
+                while (rs.next()) {
+                    if (rs.getInt("mediaId") != currentMediaId) {
+                        if (currentMediaId != 0) { // Add the Media to the list once we move to a new mediaId
+                            mediaList.add(mediaToAdd);
+                        }
+                        currentMediaId = rs.getInt("mediaId");
+                        mediaToAdd = new Media(
+                                rs.getInt("mediaId"),
+                                Media.MediaType.valueOf(rs.getString("mediaType")),
+                                rs.getString("title"),
+                                rs.getString("releaseYear"),
+                                rs.getString("imageURL"));
+                    }
+                    mediaToAdd.getTags().add(new Tag(
+                            rs.getInt("tagId"),
+                            rs.getString("tagName")
+                    ));
+                }
+                if (mediaToAdd != null) { // Add the last Media object to the list
+                    mediaList.add(mediaToAdd);
+                }
+            }
+        }
+        return mediaList;
     }
 }

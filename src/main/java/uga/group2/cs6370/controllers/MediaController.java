@@ -1,6 +1,7 @@
 package uga.group2.cs6370.controllers;
 
 import java.sql.SQLException;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,13 @@ public class MediaController {
     @GetMapping("/{type}/{id}")
     public ResponseEntity<Media> getMediaById(@PathVariable Media.MediaType type, @PathVariable int id) throws SQLException {
         Media media = mediaService.getMediaById(type, id);
+        // Returns 404 not found if media does not exist
+        return media == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(media);
+    }
+
+    @GetMapping("/{type}/{id}/similar")
+    public ResponseEntity<List<Media>> getSimilarMedia(@PathVariable Media.MediaType type, @PathVariable int id) throws SQLException {
+        List<Media> media = mediaService.getSimilarMedia(type, id);
         // Returns 404 not found if media does not exist
         return media == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(media);
     }

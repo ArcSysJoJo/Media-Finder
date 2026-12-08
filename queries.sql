@@ -86,6 +86,39 @@ left join tag T
     on MT.tagId = T.tagId
 where M.mediaid = ?
 
+/*
+Retrieves up to limit (currently 10) pieces of media of the same type that are most similar to the one being viewed,
+with their tags, for the "More like this" row on the details page.
+Similarity is the number of tags two pieces of media share: "similar" joins media_tags to itself on tagId
+to find every other piece of media sharing at least one tag with this one, counts the shared tags per piece of media,
+and keeps the top results. The outer query then attaches each result's tags.
+Results are ordered by most shared tags first, then by title.
+
+Parameters: the viewed media's mediaId, its mediaType, and the limit.
+
+Page URL: http://localhost:5173/:mediatype/:mediaId (for example http://localhost:5173/movie/1)
+*/
+with similar as (
+    select M.mediaId, M.mediaType, M.title, M.releaseYear, M.imageURL,
+           count(*) as sharedTags
+    from media_tags MT1
+    join media_tags MT2
+        on MT1.tagId = MT2.tagId
+       and MT2.mediaId != MT1.mediaId
+    join media M
+        on M.mediaId = MT2.mediaId
+    where MT1.mediaId = ?
+      and M.mediaType = ?
+    group by M.mediaId, M.mediaType, M.title, M.releaseYear, M.imageURL
+    order by sharedTags desc, M.title
+    limit ?
+)
+select S.*, T.tagId, T.tagName
+from similar S
+left join media_tags MT on S.mediaId = MT.mediaId
+left join tag T on MT.tagId = T.tagId
+order by S.sharedTags desc, S.title, S.mediaId
+
 
 -- Favorites
 

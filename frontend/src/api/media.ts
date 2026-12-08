@@ -59,3 +59,15 @@ export async function getMediaById(
     throw new Error(`GET /api/media/${type}/${id} failed: ${res.status}`)
   return res.json()
 }
+
+export async function getSimilarMedia(
+  type: string,
+  id: string,
+): Promise<Media[]> {
+  const res = await apiFetch(`/api/media/${type}/${id}/similar`)
+  if (!res.ok)
+    throw new Error(
+      `GET /api/media/${type}/${id}/similar failed: ${res.status}`,
+    )
+  return res.json()
+}

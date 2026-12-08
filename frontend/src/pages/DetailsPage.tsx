@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { getMediaById, type MediaDetails } from '../api/media'
+import {
+  getMediaById,
+  getSimilarMedia,
+  type Media,
+  type MediaDetails,
+} from '../api/media'
 import { getFavorites } from '../api/favorites'
 import { useFavorite } from '../hooks/useFavorite'
+import MediaRow from '../components/MediaRow'
 
 /** 245 -> "4:05" */
 function formatDuration(totalSeconds: number) {
@@ -68,32 +74,50 @@ export default function DetailsPage() {
   }>()
   const [media, setMedia] = useState<MediaDetails | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [initialFavorited, setInitialFavorited] = useState(false)
+  const [similar, setSimilar] = useState<Media[]>([])
+  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set())
   const {
     isFavorited,
     loading: favoriteLoading,
     toggle: toggleFavorite,
-  } = useFavorite(Number(mediaId), initialFavorited)
+  } = useFavorite(Number(mediaId), favoriteIds.has(Number(mediaId)))
 
-  useEffect(() => {
-    if (!mediaId) return
-    setInitialFavorited(false)
-    getFavorites()
-      .then((favs) =>
-        setInitialFavorited(favs.some((f) => f.mediaId === Number(mediaId))),
-      )
-      // Not fatal: the page still works, the star just starts unfilled
-      .catch((e) => console.error('Error loading favorites:', e))
-  }, [mediaId]) // re-check when navigating to another title
+  // Both effects re-run when the URL changes. `cancelled` drops responses
+  // from a title we've already navigated away from, so a slow old request
+  // can't overwrite the new page.
 
+  // The media itself: the page can't render without it, so errors are shown
   useEffect(() => {
     if (!mediatype || !mediaId) return
+    let cancelled = false
     setMedia(null)
     setError(null)
     getMediaById(mediatype, mediaId)
-      .then(setMedia)
-      .catch((e) => setError(String(e)))
-  }, [mediatype, mediaId]) // re-fetch when the URL changes
+      .then((m) => !cancelled && setMedia(m))
+      .catch((e) => !cancelled && setError(String(e)))
+    return () => {
+      cancelled = true
+    }
+  }, [mediatype, mediaId])
+
+  // Extras: if these fail the page still works, so they're only logged
+  useEffect(() => {
+    if (!mediatype || !mediaId) return
+    let cancelled = false
+    setSimilar([])
+    getSimilarMedia(mediatype, mediaId)
+      .then((s) => !cancelled && setSimilar(s))
+      .catch((e) => console.error('Error loading similar media:', e))
+    getFavorites()
+      .then(
+        (favs) =>
+          !cancelled && setFavoriteIds(new Set(favs.map((f) => f.mediaId))),
+      )
+      .catch((e) => console.error('Error loading favorites:', e))
+    return () => {
+      cancelled = true
+    }
+  }, [mediatype, mediaId])
 
   if (error) return <p>{error}</p>
   if (!media) return <p>Loading…</p>
@@ -122,7 +146,7 @@ export default function DetailsPage() {
 
   return (
     // min-h: viewport minus the nav bar (~57px) and <main>'s vertical padding (3rem)
-    <div className="relative flex min-h-[calc(100dvh-57px-3rem)] overflow-hidden rounded-2xl bg-neutral-950 text-white">
+    <div className="relative flex min-h-[calc(100dvh-57px-3rem)] flex-col overflow-hidden rounded-2xl bg-neutral-950 text-white">
       {/* Backdrop: the poster, blurred and darkened. Fades downward when
           stacked on small screens, to the right once side by side. */}
       {media.imageURL && (
@@ -136,7 +160,7 @@ export default function DetailsPage() {
       <div className="absolute inset-0 bg-linear-to-b from-neutral-950/40 via-neutral-950/80 to-neutral-950 md:bg-linear-to-r md:from-neutral-950 md:via-neutral-950/80 md:to-neutral-950/40" />
 
       {/* Stacked (poster on top) below md, side by side from md up */}
-      <div className="relative flex w-full flex-col items-center gap-8 p-6 sm:p-10 md:flex-row md:items-center md:gap-12 lg:gap-16 lg:p-14">
+      <div className="relative flex w-full flex-col items-center gap-8 p-6 sm:p-10 md:flex-row md:items-start md:gap-12 lg:gap-16 lg:p-14">
         <div
           className={`w-60 shrink-0 overflow-hidden rounded-xl bg-white/10 shadow-2xl ring-1 ring-white/10 sm:w-72 md:w-80 lg:w-96 ${
             isMusic ? 'aspect-square' : 'aspect-[2/3]'
@@ -157,7 +181,7 @@ export default function DetailsPage() {
 
         <div className="flex w-full min-w-0 flex-1 flex-col gap-5">
           <div>
-            <h1 className="text-4xl font-bold tracking-tight lg:text-6xl">
+            <h1 className="text-4xl font-bold tracking-tight wrap-break-word lg:text-6xl">
               {media.title}
             </h1>
             {media.mediaType === 'music' && (
@@ -285,6 +309,19 @@ export default function DetailsPage() {
           </div>
         </div>
       </div>
+
+      {/* `relative` keeps this above the absolute backdrop + gradient layers,
+          which would otherwise paint over it and swallow clicks.
+          Hidden while loading / when empty instead of flashing "Nothing here yet". */}
+      {similar.length > 0 && (
+        <div className="relative px-6 pb-6 sm:px-10 sm:pb-10 lg:px-14 lg:pb-14">
+          <MediaRow
+            title="More like this"
+            media={similar}
+            favoriteIds={favoriteIds}
+          />
+        </div>
+      )}
     </div>
   )
 }

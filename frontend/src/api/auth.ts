@@ -46,3 +46,20 @@ export async function register(req: RegisterRequest): Promise<void> {
     throw new Error(data.error ?? `Registration failed (${res.status})`)
   }
 }
+
+/** Updates the logged in user's name. Leave password empty to keep the current one. */
+export async function updateProfile(
+  firstName: string,
+  lastName: string,
+  currentPassword: string,
+  password: string,
+): Promise<User> {
+  const res = await fetch('/api/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ firstName, lastName, currentPassword, password }),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error ?? `Update failed (${res.status})`)
+  return data as User
+}

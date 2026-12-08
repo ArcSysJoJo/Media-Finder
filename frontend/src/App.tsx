@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import { logout } from './api/auth'
 import { useAuth } from './auth/AuthContext'
 import RequireAuth from './auth/RequireAuth'
+import ProfileModal from './components/ProfileModal'
 import FavoritesPage from './pages/FavoritesPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
@@ -19,6 +21,7 @@ function tabClass({ isActive }: { isActive: boolean }) {
 
 export default function App() {
   const { user, setUser } = useAuth()
+  const [showProfile, setShowProfile] = useState(false)
 
   async function handleLogout() {
     await logout()
@@ -52,6 +55,12 @@ export default function App() {
               {user.firstName} {user.lastName}
             </span>
             <button
+              onClick={() => setShowProfile(true)}
+              className="text-blue-600 hover:underline"
+            >
+              Profile
+            </button>
+            <button
               onClick={handleLogout}
               className="text-blue-600 hover:underline"
             >
@@ -64,6 +73,13 @@ export default function App() {
           </Link>
         )}
       </nav>
+      {user && showProfile && (
+        <ProfileModal
+          user={user}
+          onSaved={setUser}
+          onClose={() => setShowProfile(false)}
+        />
+      )}
       <main className="px-8 py-6">
         <Routes>
           <Route

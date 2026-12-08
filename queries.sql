@@ -19,6 +19,31 @@ Page URL: http://localhost:5173/login
 select * from user where username = ?
 
 
+-- Edit Profile (opened by the "Profile" button in the navbar)
+
+/*
+Updates the logged in user's first and last name.
+
+Page URL: available on every page after logging in, e.g. http://localhost:5173/
+*/
+update user set firstName = ?, lastName = ? where userId = ?
+
+/*
+Gets the logged in user's stored password hash, to check the current password before changing it.
+Only runs if a new password was typed.
+
+Page URL: available on every page after logging in, e.g. http://localhost:5173/
+*/
+select password from user where userId = ?
+
+/*
+Updates the logged in user's password (stored as a bcrypt hash). 
+
+Page URL: available on every page after logging in, e.g. http://localhost:5173/
+*/
+update user set password = ? where userId = ?
+
+
 -- Home Page
 
 /*

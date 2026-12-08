@@ -11,9 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import uga.group2.cs6370.dtos.LoginRequest;
+import uga.group2.cs6370.dtos.ProfileRequest;
 import uga.group2.cs6370.services.ChatSession;
 import uga.group2.cs6370.services.UserService;
 
@@ -54,5 +55,22 @@ public class AuthController {
         userService.unAuthenticate();
         chatSession.clear(); // the chat ends with the login
         return ResponseEntity.noContent().build();
+    }
+
+    /*
+    * This handles the /profile endpoint: edit first name, last name, and optionally the password.
+    */
+    @PutMapping("/profile")
+    public ResponseEntity<?> updateProfile(@RequestBody ProfileRequest request) throws SQLException {
+        if (request.firstName() == null || request.firstName().isBlank()
+                || request.lastName() == null || request.lastName().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "First and last name are required."));
+        }
+        boolean updated = userService.updateProfile(request.firstName().trim(), request.lastName().trim(),
+                request.currentPassword(), request.password());
+        if (!updated) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Current password is incorrect."));
+        }
+        return ResponseEntity.ok(userService.getLoggedInUser());
     }
 }

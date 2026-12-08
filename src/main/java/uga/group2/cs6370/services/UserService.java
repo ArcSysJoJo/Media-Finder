@@ -132,4 +132,57 @@ public class UserService {
         }
     }
 
+    /**
+     * Updates the logged in user's name, and their password if a new one is given.
+     * Changing the password requires the current password.
+     * Returns false if the current password is wrong.
+     */
+    public boolean updateProfile(String firstName, String lastName, String currentPassword, String newPassword)
+            throws SQLException {
+        int userId = loggedInUser.getUserId();
+        boolean changePassword = newPassword != null && !newPassword.isBlank();
+
+        try (Connection conn = dataSource.getConnection()) {
+            // Check the current password first, so a wrong one doesn't half-save the form.
+            if (changePassword) {
+                String storedHash = null;
+                final String hashSql = "select password from user where userId = ?";
+                try (PreparedStatement pstmt = conn.prepareStatement(hashSql)) {
+                    pstmt.setInt(1, userId);
+                    try (ResultSet rs = pstmt.executeQuery()) {
+                        if (rs.next()) {
+                            storedHash = rs.getString("password");
+                        }
+                    }
+                }
+                if (currentPassword == null || storedHash == null
+                        || !passwordEncoder.matches(currentPassword, storedHash)) {
+                    return false;
+                }
+            }
+
+            final String nameSql = "update user set firstName = ?, lastName = ? where userId = ?";
+            try (PreparedStatement pstmt = conn.prepareStatement(nameSql)) {
+                pstmt.setString(1, firstName);
+                pstmt.setString(2, lastName);
+                pstmt.setInt(3, userId);
+                pstmt.executeUpdate();
+            }
+
+            
+            if (changePassword) { // has to be the hash not the plaintext
+                final String passwordSql = "update user set password = ? where userId = ?";
+                try (PreparedStatement pstmt = conn.prepareStatement(passwordSql)) {
+                    pstmt.setString(1, passwordEncoder.encode(newPassword));
+                    pstmt.setInt(2, userId);
+                    pstmt.executeUpdate();
+                }
+            }
+        }
+
+        // Keep the sessions copy in sync
+        loggedInUser = new User(userId, firstName, lastName);
+        return true;
+    }
+
 }

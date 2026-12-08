@@ -14,9 +14,7 @@ Frontend:
 # load db (once)
 docker exec -i mysql-server-x370 mysql -uroot -pmysqlpass < ddl.sql
 docker exec -i mysql-server-x370 mysql -uroot -pmysqlpass < data.sql
-
-# optional fake users (password: seedpass123)
-docker exec -i mysql-server-x370 mysql -uroot -pmysqlpass < seed_users.sql
+# data.sql includes demo users, e.g. log in as seed_maya / seedpass123
 
 # secrets, then fill it in
 cp .env.example .env
@@ -33,6 +31,6 @@ AI Usage:
 - AI was used to assist in the structure setup for the springboot + react combo to get things initially working dummy code.
 - AI was used to assist in creating the Python script (`generate_seed.py`) that generated `data.sql`
 - AI was used to assist in designing of the frontend as I (quentin) am not the best at frontend work
-- AI was used to assist in creating the seed_users.sql script since it is difficult to come up with large user data and favorites to test the reccomendation engine
+- AI was used to assist in creating the demo users and favorites at the end of data.sql since it is difficult to come up with large user data and favorites to test the reccomendation engine
 - AI was used to learn how to setup a second data source in a spring project
 - AI was used to assist in the prompting and tooling for the chat bot as it is fairly complex and no one has experience making AI apps with springboot in the group

@@ -13,7 +13,7 @@ export default function FavoritesPage() {
       .then(setFavorites)
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false))
-  }, [])
+  }, [favorites])
 
   if (loading) return <p>Loading...</p>
   if (error) return <p className="text-red-600">{error}</p>
